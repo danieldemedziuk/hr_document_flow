@@ -40,6 +40,14 @@ class TestFlowConfidentiality(TransactionCase):
         self.assertEqual(document.confidentiality, 'strictly_confidential')
         self.assertEqual(document.owner_id, self.creator)
 
+    def test_flow_without_title_is_filed_under_its_document_type(self):
+        # Regression: an untitled flow sent topic=False to Document hub,
+        # so uploading the last signed file failed on the required Topic field.
+        self.flow.title = False
+        self.flow._create_related_document()
+
+        self.assertEqual(self._filed_document().topic, 'Contract')
+
     def test_create_returns_every_flow_and_binds_its_files(self):
         upload = self.env['ir.attachment'].create({
             'name': 'draft.pdf', 'datas': base64.b64encode(b'%PDF-1.4 draft'), 'mimetype': 'application/pdf'})
