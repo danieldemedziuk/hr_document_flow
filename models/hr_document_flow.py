@@ -478,7 +478,8 @@ class DocumentFlow(models.Model):
         last_signer = self.signers_lines.sorted(key=lambda r: r.sequence or r.id)[-1] if self.signers_lines else False
         # The owner (the creator of the flow) keeps access whatever the level.
         vals = {
-            'topic': self.title,
+            # `title` is optional on the flow but `topic` is required in Document hub.
+            'topic': self.title or self.doc_type.display_name or self.name,
             'partner_id': self.partner_id.id or False,
             'company_id': self.company_id.id,
             'document_flow_id': self.id,
